@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eSports Arena | Pro League</title>
+    <style>
+        :root {
+            --primary: cyan;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-muted: #94a3b8;
+            --success: #4ade80;
+        }
+
+        /* Basic Resets for Responsiveness */
+        * { box-sizing: border-box; }
+
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: var(--bg); color: white; line-height: 1.6; overflow-x: hidden; }
+        
+        header { 
+            background: black; padding: 15px 5%; display: flex; justify-content: space-between; 
+            align-items: center; box-shadow: 0 0 15px var(--primary); 
+        }
+        header div { font-size: clamp(18px, 5vw, 24px); font-weight: bold; color: var(--primary); }
+        
+        /* Navigation: Allow wrapping for small screens */
+        nav { 
+            background: #1e293b; padding: 12px; text-align: center; position: sticky; top: 0; z-index: 100; 
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+        }
+        nav a { color: white; text-decoration: none; font-size: 16px; cursor: pointer; transition: 0.3s; white-space: nowrap; }
+        nav a:hover { color: var(--primary); }
+
+        .page { display: none; padding: 20px 5%; min-height: 80vh; animation: fadeIn 0.4s ease; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive Hero Section */
+        .hero { text-align: center; padding: 60px 20px; border-radius: 20px; margin-bottom: 20px; }
+        .hero h1 { font-size: clamp(28px, 8vw, 45px) !important; text-shadow: 0 0 20px var(--primary); }
+        
+        /* Grid System: Uses CSS Grid for automatic column adjustment */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 20px; 
+            margin-top: 30px; 
+            justify-items: center;
+        }
+        
+        .card { 
+            background: var(--card-bg); padding: 15px; border-radius: 12px; width: 100%; max-width: 320px;
+            text-align: left; transition: 0.3s; border: 1px solid transparent; 
+        }
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,255,255,0.1); }
+        .card h3 { margin: 10px 0; color: var(--primary); border-bottom: 1px solid #334155; padding-bottom: 5px; }
+
+        .help-box {
+            background: var(--card-bg); max-width: 600px; margin: 20px auto; padding: 30px; 
+            border-radius: 15px; border: 1px solid var(--primary); text-align: center;
+        }
+
+        .reg-list { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; max-width: 500px; margin: 0 auto; }
+        .reg-card { 
+            background: var(--card-bg); width: 100%; padding: 20px; border-radius: 15px; 
+            border-left: 5px solid var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+        .join-info {
+            background: rgba(0, 255, 255, 0.05); border: 1px dashed var(--primary);
+            padding: 12px; border-radius: 8px; margin-top: 15px; word-break: break-all;
+        }
+
+        /* Responsive Popups */
+        .popup-overlay { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); justify-content: center; align-items: center; z-index: 1000; padding: 20px;
+        }
+        .popup-box { background: var(--card-bg); padding: 30px; border-radius: 15px; width: 100%; max-width: 350px; text-align: center; border: 1px solid var(--primary); }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; background: #0f172a; color: white; box-sizing: border-box; }
+        
+        .btn { 
+            background: var(--primary); color: black; padding: 12px 20px; border: none; 
+            border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.2s;
+        }
+        .btn:hover { background: white; transform: scale(1.02); }
+        
+        footer { background: black; text-align: center; padding: 30px; margin-top: 50px; color: var(--text-muted); }
+        
+        .card img, .card div[style*="background"] {
+            width: 100%;
+            object-fit: cover;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .card { overflow: hidden; padding: 10px; }
+
+        /* Tablet & Mobile Specific Tweaks */
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; gap: 10px; }
+            .hero { padding: 40px 10px; }
+            .hero button { width: 100% !important; max-width: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>🎮 ESPORTS ARENA</div>
+    <div id="userDisplay"></div>
+</header>
+
+<nav>
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('tournament')">Tournaments</a>
+    <a onclick="showPage('help')">Help Line</a>
+    <a id="authBtn" onclick="handleAuth()">Login</a>
+</nav>
+
+<div id="home" class="page active">
+    <div class="hero" style="background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1200'); background-size: cover; background-position: center; border-radius: 20px; margin-bottom: 20px;">
+        <h1>Dominate the Arena</h1>
+        <p style="color: white; font-weight: 500;">Join 10,000+ players competing for glory.</p>
+        <button class="btn" style="width: 250px;" onclick="showPage('tournament')">Explore Tournaments</button>
+    </div>
+
+    <div class="grid">
+        <div class="card" onclick="quickRegister('BGMI', '02:00 PM', '₹50')">
+            <div style="height: 140px; background: url('https://sm.ign.com/t/ign_in/screenshot/default/bgmi-2_9m2y.1280.jpg') center/cover; border-radius: 8px; margin-bottom: 10px;"></div>
+            <h3>BGMI</h3><p>India's Premier Battle Royale</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+
+        <div class="card" onclick="quickRegister('Valorant', '03:30 PM', '₹100')">
+            <div style="height: 140px; background: url('https://www.esports.net/wp-content/uploads/2024/09/valorant-agents-release-order-ft.jpg') center/cover; border-radius: 8px; margin-bottom: 10px;"></div>
+            <h3>Valorant</h3><p>5v5 Tactical Hero Shooter</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+
+        <div class="card" onclick="quickRegister('CS2', '09:00 PM', '₹80')">
+            <div style="height: 140px; background: url('https://tse1.mm.bing.net/th/id/OIP.nqlhTv_BCrV8ZN6kz17lNwHaDt?rs=1&pid=ImgDetMain&o=7&rm=3') center/cover; border-radius: 8px; margin-bottom: 10px; border-bottom: 2px solid var(--primary);"></div>
+            <h3>Counter-Strike 2</h3>
+            <p>The next era of tactical shooters.</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+
+        <div class="card" onclick="quickRegister('Minecraft', '04:00 PM', '₹30')">
+            <div style="height: 140px; background: url('https://tse4.mm.bing.net/th/id/OIP.lDREdbafxLuYgmL76_1e_wHaEK?rs=1&pid=ImgDetMain&o=7&rm=3') center/cover; border-radius: 8px; margin-bottom: 10px; border-bottom: 2px solid var(--primary);"></div>
+            <h3>Minecraft PvP</h3>
+            <p>Survival of the craftiest.</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+
+        <div class="card" onclick="quickRegister('Free Fire', '07:30 PM', '₹70')">
+            <div style="height: 140px; background: url('https://hoanghamobile.com/tin-tuc/wp-content/uploads/2024/09/ff-max.jpg') center/cover; border-radius: 8px; margin-bottom: 10px; border-bottom: 2px solid var(--primary);"></div>
+            <h3>Free Fire</h3>
+            <p>Hero-based Battle Royale mayhem.</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+
+        <div class="card" onclick="quickRegister('Rocket League', '06:15 PM', '₹40')">
+            <div style="height: 140px; background: url('https://cdn1.epicgames.com/item/9773aa1aa54f4f7b80e44bef04986cea/EGS_RocketLeague_PsyonixLLC_S1_2560x1440-4c231557ef0a0626fbb97e0bd137d837') center/cover; border-radius: 8px; margin-bottom: 10px; border-bottom: 2px solid var(--primary);"></div>
+            <h3>Rocket League</h3>
+            <p>High-octane car soccer action.</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+
+        <div class="card" onclick="quickRegister('League of Legends', '08:00 PM', '₹60')">
+            <div style="height: 120px; background: url('https://images5.alphacoders.com/502/502301.jpg') center/cover; border-radius: 8px; margin-bottom: 10px;"></div>
+            <h3>League of Legends</h3><p>MOBA Experience</p>
+            <small style="color: var(--primary);">⚡ Quick Register</small>
+        </div>
+    </div>
+</div>
+
+<div id="tournament" class="page">
+    <h2 style="color: var(--primary)">📦 My Active Registrations</h2>
+    <div id="myRegList" class="reg-list"></div>
+
+    <h2 style="color: var(--primary); margin-top: 50px;">🔥 Upcoming Events</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>BGMI Master Series</h3>
+            <p>📅 May 12 | ⏰ 06:00 PM</p>
+            <p>💰 Prize: ₹50,000</p>
+            <p>🎟️ Fee: ₹100</p>
+            <button class="btn" onclick="openPayment({name:'BGMI Master Series', date:'May 12', time:'06:00 PM', fee:'₹100'})">Register</button>
+        </div>
+        <div class="card">
+            <h3>Valorant Pro Cup</h3>
+            <p>📅 May 13 | ⏰ 07:00 PM</p>
+            <p>💰 Prize: ₹45,000</p>
+            <p>🎟️ Fee: ₹150</p>
+            <button class="btn" onclick="openPayment({name:'Valorant Pro Cup', date:'May 13', time:'07:00 PM', fee:'₹150'})">Register</button>
+        </div>
+        <div class="card">
+            <h3>FF: Clash Squad</h3>
+            <p>📅 May 14 | ⏰ 04:00 PM</p>
+            <p>💰 Prize: ₹25,000</p>
+            <p>🎟️ Fee: ₹50</p>
+            <button class="btn" onclick="openPayment({name:'FF: Clash Squad', date:'May 14', time:'04:00 PM', fee:'₹50'})">Register</button>
+        </div>
+        <div class="card">
+            <h3>CODM: S&D</h3>
+            <p>📅 May 15 | ⏰ 08:00 PM</p>
+            <p>💰 Prize: ₹30,000</p>
+            <p>🎟️ Fee: ₹80</p>
+            <button class="btn" onclick="openPayment({name:'CODM: S&D', date:'May 15', time:'08:00 PM', fee:'₹80'})">Register</button>
+        </div>
+        <div class="card">
+            <h3>CS2: Major Open</h3>
+            <p>📅 May 16 | ⏰ 09:00 PM</p>
+            <p>💰 Prize: ₹60,000</p>
+            <p>🎟️ Fee: ₹200</p>
+            <button class="btn" onclick="openPayment({name:'CS2: Major Open', date:'May 16', time:'09:00 PM', fee:'₹200'})">Register</button>
+        </div>
+        <div class="card">
+            <h3>LoL: Summoners Rift</h3>
+            <p>📅 May 17 | ⏰ 10:00 PM</p>
+            <p>💰 Prize: ₹1,00,000</p>
+            <p>🎟️ Fee: ₹250</p>
+            <button class="btn" onclick="openPayment({name:'LoL: Summoners Rift', date:'May 17', time:'10:00 PM', fee:'₹250'})">Register</button>
+        </div>
+    </div>
+</div>
+
+<div id="help" class="page">
+    <div class="help-box">
+        <h2 style="color: var(--primary);">🛠️ Player Support</h2>
+        <p>Helpline: +91 98765-43210</p>
+        <p>Email: support@esportsarena.com</p>
+    </div>
+</div>
+
+<div id="authPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h2 id="authTitle">Login</h2>
+        <input type="text" id="username" placeholder="Username / Email">
+        <input type="password" id="password" placeholder="Password">
+        <button class="btn" onclick="processAuth()">Continue</button>
+        <p style="font-size: 13px;"><a href="#" onclick="toggleAuthMode()" style="color: var(--primary)" id="toggleLink">Create Account</a></p>
+        <button class="btn" style="background:none; color: gray;" onclick="closePopup('authPopup')">Cancel</button>
+    </div>
+</div>
+
+<div id="payPopup" class="popup-overlay">
+    <div class="popup-box">
+        <h2 style="color: var(--primary);">💳 Checkout</h2>
+        <p id="payDetail"></p>
+        <div id="methodButtons" style="display:flex; gap:10px; margin-bottom: 15px;">
+            <button class="btn" onclick="showPaymentFields('UPI')">UPI</button>
+            <button class="btn" onclick="showPaymentFields('Card')">Card</button>
+        </div>
+        <div id="pFields" style="display:none;">
+            <input type="text" id="paymentInput" placeholder="Enter details">
+            <button class="btn" onclick="completePayment()">Pay Now</button>
+        </div>
+        <button id="mainCancelBtn" class="btn" style="background:none; color: gray;" onclick="closePopup('payPopup')">Go Back</button>
+    </div>
+</div>
+
+<footer>© 2026 eSports Arena | All Tournament Rights Reserved</footer>
+
+<script>
+    let isLoginMode = true;
+    let selectedGame = null;
+
+    window.onload = () => { checkAuthUI(); renderRegistrations(); };
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function closePopup(id) { 
+        document.getElementById(id).style.display = 'none'; 
+        if(id === 'payPopup') {
+            document.getElementById('pFields').style.display = 'none';
+            document.getElementById('methodButtons').style.display = 'flex';
+            document.getElementById('mainCancelBtn').style.display = 'block';
+        }
+    }
+
+    function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        const title = document.getElementById('authTitle');
+        const link = document.getElementById('toggleLink');
+        if (isLoginMode) { title.innerText = 'Login'; link.innerText = 'Create Account'; } 
+        else { title.innerText = 'Sign Up'; link.innerText = 'Already have an account? Login'; }
+    }
+
+    function processAuth() {
+        const u = document.getElementById('username').value.trim();
+        const p = document.getElementById('password').value.trim();
+        if (u === "" || p === "") { alert("Please enter both username and password."); return; }
+        if (p.length <= 6) { alert("Security Alert: Password must be more than 6 characters long."); return; }
+        if (isLoginMode) {
+            localStorage.setItem('user', u);
+            localStorage.setItem('isLogged', 'true');
+            location.reload();
+        } else {
+            alert("Account Created successfully for " + u + "! Use your password to login.");
+            toggleAuthMode();
+            document.getElementById('username').value = "";
+            document.getElementById('password').value = "";
+        }
+    }
+
+    function checkAuthUI() {
+        const currentUser = localStorage.getItem('user');
+        if(localStorage.getItem('isLogged')) {
+            document.getElementById('userDisplay').innerText = "👤 " + currentUser;
+            document.getElementById('authBtn').innerText = "Logout";
+        }
+    }
+
+    function handleAuth() {
+        if(localStorage.getItem('isLogged')) { 
+            localStorage.removeItem('user');
+            localStorage.removeItem('isLogged');
+            location.reload(); 
+        } else { 
+            isLoginMode = true; 
+            document.getElementById('authTitle').innerText = 'Login';
+            document.getElementById('toggleLink').innerText = 'Create Account';
+            document.getElementById('username').value = "";
+            document.getElementById('password').value = "";
+            document.getElementById('authPopup').style.display = 'flex'; 
+        }
+    }
+
+    function openPayment(game) {
+        if(!localStorage.getItem('isLogged')) return alert("Please login to register!");
+        selectedGame = game;
+        document.getElementById('payDetail').innerText = game.name + " | " + game.fee;
+        document.getElementById('payPopup').style.display = 'flex';
+    }
+
+    function completePayment() {
+        alert("💸 Securely processing payment...");
+        setTimeout(() => {
+            const currentUser = localStorage.getItem('user');
+            const storageKey = `regs_${currentUser}`;
+            const history = JSON.parse(localStorage.getItem(storageKey)) || [];
+            const newReg = {
+                ...selectedGame,
+                regId: "REG-" + Math.floor(100000 + Math.random() * 900000),
+                joinId: "ROOM-" + Math.floor(2000 + Math.random() * 7000),
+                pass: Math.random().toString(36).substring(7).toUpperCase(),
+                status: "Ready to Play ✅"
+            };
+            history.unshift(newReg);
+            localStorage.setItem(storageKey, JSON.stringify(history));
+            renderRegistrations();
+            closePopup('payPopup');
+            showPage('tournament');
+        }, 1200);
+    }
+
+    function renderRegistrations() {
+        const list = document.getElementById('myRegList');
+        const currentUser = localStorage.getItem('user');
+        if (!currentUser) { list.innerHTML = `<p style="color:gray;">Please login to see your registrations.</p>`; return; }
+        const storageKey = `regs_${currentUser}`;
+        const data = JSON.parse(localStorage.getItem(storageKey)) || [];
+        if (data.length === 0) {
+            list.innerHTML = `<p style="color:gray; border: 1px dashed #334155; padding: 20px; border-radius:10px; width:100%; text-align:center;">No tournaments joined yet.</p>`;
+            return;
+        }
+        list.innerHTML = data.map((reg, index) => `
+            <div class="reg-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <b style="color:cyan; font-size:18px;">${reg.name}</b>
+                    <small style="color:#64748b;">ID: ${reg.regId}</small>
+                </div>
+                <div style="font-size:14px; margin: 8px 0;">📅 ${reg.date} | ⏰ ${reg.time}</div>
+                <div class="join-info">
+                    <div style="color:cyan; font-size:11px; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">LOBBY DETAILS</div>
+                    <div><b>Room ID:</b> ${reg.joinId}</div>
+                    <div><b>Password:</b> ${reg.pass}</div>
+                </div>
+                <div style="margin-top:10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="color:var(--success); font-weight:bold; font-size:13px;">${reg.status}</div>
+                    <button class="btn" style="width: auto; padding: 5px 15px; background: #ef4444; color: white; font-size: 12px;" 
+                            onclick="cancelRegistration(${index})">
+                        Cancel Participation
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function cancelRegistration(index) {
+        const currentUser = localStorage.getItem('user');
+        const storageKey = `regs_${currentUser}`;
+        if (confirm("Are you sure? Your payment will be sent within an hour.")) {
+            let history = JSON.parse(localStorage.getItem(storageKey)) || [];
+            history.splice(index, 1);
+            localStorage.setItem(storageKey, JSON.stringify(history));
+            renderRegistrations();
+        }
+    }
+
+    function quickRegister(gameName, time, fee) {
+        if(!localStorage.getItem('isLogged')) {
+            alert("Please login first!");
+            document.getElementById('authPopup').style.display = 'flex';
+            return;
+        }
+        const confirmQuick = confirm(`Register for ${gameName} at ${time}?\nEntry Fee: ${fee}`);
+        if (confirmQuick) { openPayment({ name: gameName, date: "Today", time: time, fee: fee }); }
+    }
+
+    function showPaymentFields(method) {
+        document.getElementById('paymentInput').placeholder = "Enter " + method + " details";
+        document.getElementById('pFields').style.display = 'block';
+        document.getElementById('methodButtons').style.display = 'none';
+        document.getElementById('mainCancelBtn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
